@@ -17,7 +17,9 @@
 #include <numeric>
 #include <sstream>
 #include <string>
+#include <optional>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -650,6 +652,16 @@ int main() {  // NOLINT(readability-function-size)
       test_assert("(not 1 == 2 and str == str2)" ==
                   to_string(not(1_i == 2) and ("str"sv == "str2"sv)));
       test_assert("lhs == rhs" == to_string("lhs"_b == "rhs"_b));
+      test_assert("nullopt" == to_string(std::nullopt));
+      test_assert("nullopt" == to_string(std::optional<int>{}));
+      test_assert("42" == to_string(std::optional<int>{42}));
+      test_assert("()" == to_string(std::tuple<>{}));
+      test_assert("(1, hi)" == to_string(std::tuple<int, std::string>{1, "hi"}));
+      test_assert("()" == to_string(std::optional<std::tuple<>>{std::tuple<>{}}));
+      test_assert("nullopt" == to_string(std::optional<std::tuple<>>{}));
+      test_assert("(1, hi)" == to_string(std::optional<std::tuple<int, std::string>>{
+                                   std::make_tuple(1, "hi")}));
+      test_assert("(1, hi)" == to_string(std::pair<int, std::string>{1, "hi"}));
     }
 
     {

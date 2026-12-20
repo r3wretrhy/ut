@@ -84,6 +84,7 @@
 #include <stack>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <type_traits>
 #include <unordered_map>
 #include <utility>
@@ -1371,6 +1372,38 @@ class printer {
     }
     *this << '}';
     return *this;
+  }
+
+  template <class T>
+    requires(!concepts::ostreamable<std::optional<T>>)
+  auto& operator<<(const std::optional<T>& opt) {
+    if (opt) {
+      return *this << *opt;
+    }
+    return *this << "nullopt";
+  }
+
+  auto& operator<<(std::nullopt_t) { return *this << "nullopt"; }
+
+  template <class... Ts>
+    requires(!concepts::ostreamable<std::tuple<Ts...>>)
+  auto& operator<<(const std::tuple<Ts...>& t) {
+    *this << '(';
+    if constexpr (sizeof...(Ts) > 0) {
+      std::apply(
+          [this](const auto& first, const auto&... rest) {
+            *this << first;
+            ((*this << ", " << rest), ...);
+          },
+          t);
+    }
+    return *this << ')';
+  }
+
+  template <class T1, class T2>
+    requires(!concepts::ostreamable<std::pair<T1, T2>>)
+  auto& operator<<(const std::pair<T1, T2>& p) {
+    return *this << '(' << p.first << ", " << p.second << ')';
   }
 
   auto& operator<<(std::string_view sv) {
